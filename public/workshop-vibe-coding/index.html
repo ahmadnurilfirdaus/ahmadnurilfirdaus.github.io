@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Materi workshop vibe coding Al Burhan Academy: membuat toko online statis yang checkout ke WhatsApp dan dipasang gratis di GitHub Pages.">
+<title>Toko WhatsApp Pertamaku</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: workshop handout. Sticky step index on the left at desktop, one column on phones. Al Burhan Academy palette: warm greys + masjid red. */
+:root {
+  --bg: #f7f7f6;
+  --surface: #ffffff;
+  --muted: #efefed;
+  --line: #e2e2df;
+  --fg: #1c1c1e;
+  --fg-soft: #55575b;
+  --accent: #c81e24;
+  --accent-soft: #fdecec;
+  --wa: #128c4a;
+  --wa-soft: #e5f5ec;
+  --code-bg: #1f1f22;
+  --code-fg: #ececea;
+  --code-dim: #9a9a95;
+  --display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131314; --surface: #1c1c1e; --muted: #26262a; --line: #333337;
+    --fg: #ececea; --fg-soft: #a6a7ab; --accent: #f0565b; --accent-soft: #3a1c1e;
+    --wa: #3fcf7f; --wa-soft: #16301f; --code-bg: #0c0c0d; --code-fg: #ececea; --code-dim: #8b8b86;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131314; --surface: #1c1c1e; --muted: #26262a; --line: #333337;
+  --fg: #ececea; --fg-soft: #a6a7ab; --accent: #f0565b; --accent-soft: #3a1c1e;
+  --wa: #3fcf7f; --wa-soft: #16301f; --code-bg: #0c0c0d; --code-fg: #ececea; --code-dim: #8b8b86;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 64px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: 1.75rem; font-weight: 700; }
+h3 { font-size: 1.2rem; font-weight: 700; }
+p { margin: 0; }
+a { color: var(--accent); }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--muted); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.lead { font-size: 1.12rem; color: var(--fg-soft); max-width: 62ch; }
+.hero { display: grid; gap: 16px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 8px; font-size: 0.92rem; }
+.facts div { display: flex; flex-direction: column; }
+.facts dt { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-soft); }
+.facts dd { margin: 0; font-weight: 600; }
+
+.layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; margin-top: 40px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: 0.9rem; }
+.toc ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+.toc a { display: block; color: var(--fg-soft); text-decoration: none; padding: 4px 10px; border-left: 2px solid var(--line); }
+.toc a:hover { color: var(--fg); border-left-color: var(--accent); }
+.content { display: grid; gap: 56px; min-width: 0; }
+section { display: grid; gap: 16px; min-width: 0; scroll-margin-top: 24px; }
+.section-text { max-width: 68ch; display: grid; gap: 12px; }
+
+/* Flow of a purchase */
+.flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; counter-reset: f; }
+.flow li { counter-increment: f; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: 0.9rem; display: grid; gap: 4px; align-content: start; }
+.flow li::before { content: counter(f); font-family: var(--display); font-weight: 800; font-size: 1.4rem; color: var(--accent); line-height: 1; }
+.flow li.wa { background: var(--wa-soft); border-color: transparent; }
+.flow li.wa::before { color: var(--wa); }
+.flow strong { font-size: 0.95rem; }
+
+/* Glossary */
+.terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 32px; margin: 0; }
+.terms div { padding: 12px 0; border-top: 1px solid var(--line); }
+.terms dt { font-weight: 700; }
+.terms dd { margin: 2px 0 0; color: var(--fg-soft); font-size: 0.95rem; }
+
+/* Rundown */
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 0.95rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-soft); }
+tr:last-child td { border-bottom: 0; }
+td.time { font-family: var(--mono); font-size: 0.85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+tr.break td { color: var(--fg-soft); background: var(--muted); }
+
+/* Steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 40px; counter-reset: s; }
+.step { counter-increment: s; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; }
+.step::before { content: counter(s); width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #fff; font-family: var(--display); font-weight: 800; font-size: 1.3rem; display: grid; place-items: center; }
+.step-body { display: grid; gap: 12px; min-width: 0; }
+.step-body ul, .step-body ol { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; max-width: 68ch; }
+.note { font-size: 0.92rem; color: var(--fg-soft); background: var(--muted); border-radius: 8px; padding: 10px 14px; max-width: 68ch; }
+.note strong { color: var(--fg); }
+
+/* Worksheet */
+.sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.sheet .full { grid-column: 1 / -1; }
+.field { display: grid; gap: 4px; font-size: 0.9rem; font-weight: 600; }
+.field small { font-weight: 400; color: var(--fg-soft); }
+input, textarea { font: inherit; font-weight: 400; font-size: 0.95rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%; min-width: 0; }
+textarea { resize: vertical; font-family: var(--mono); font-size: 0.85rem; line-height: 1.5; }
+input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+
+/* Code and prompts */
+.box { border-radius: 10px; overflow: hidden; background: var(--code-bg); color: var(--code-fg); min-width: 0; }
+.box-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--code-dim); border-bottom: 1px solid #ffffff1a; }
+.box pre { margin: 0; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.82rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.box pre.code { white-space: pre; overflow-wrap: normal; max-height: 520px; }
+.copy { font: inherit; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: none; color: var(--code-fg); background: #ffffff1f; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.copy:hover { background: #ffffff33; }
+.mini-prompts { display: grid; gap: 8px; }
+.mini-prompts .box pre { padding: 10px 14px; }
+
+/* URL anatomy */
+.url { display: flex; flex-wrap: wrap; font-family: var(--mono); font-size: 0.9rem; gap: 2px; }
+.url span { padding: 6px 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
+.url span.n { background: var(--wa-soft); border-color: transparent; }
+.url span.t { background: var(--accent-soft); border-color: transparent; }
+.url-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 24px; font-size: 0.9rem; color: var(--fg-soft); margin: 0; padding: 0; list-style: none; }
+.url-legend code { color: var(--fg); }
+
+/* Simulator */
+.sim { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.sim-products { display: grid; gap: 8px; align-content: start; }
+.sim-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.sim-item small { display: block; color: var(--fg-soft); font-variant-numeric: tabular-nums; }
+.qty { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.qty button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-weight: 700; cursor: pointer; }
+.qty output { min-width: 1.5ch; text-align: center; font-weight: 700; }
+.sim-out { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.bubble { background: var(--wa-soft); border-radius: 10px 10px 2px 10px; padding: 12px 14px; font-size: 0.9rem; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 120px; }
+.link-out { font-family: var(--mono); font-size: 0.75rem; color: var(--fg-soft); overflow-wrap: anywhere; max-height: 5.4em; overflow: auto; }
+.wa-btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; background: var(--wa); color: #fff; font-weight: 700; text-decoration: none; border-radius: 8px; padding: 10px 16px; }
+.wa-btn[aria-disabled="true"] { background: var(--muted); color: var(--fg-soft); pointer-events: none; }
+.hint { font-size: 0.82rem; color: var(--fg-soft); }
+
+/* Troubleshooting */
+.faq { display: grid; gap: 8px; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 16px; }
+summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+details > div { padding-bottom: 14px; color: var(--fg-soft); max-width: 68ch; display: grid; gap: 8px; }
+
+.warn { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; max-width: 68ch; display: grid; gap: 8px; }
+.checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; max-width: 68ch; }
+.checks label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.checks input { width: 18px; height: 18px; margin-top: 4px; flex: none; accent-color: var(--accent); }
+footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--fg-soft); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .toc { position: static; }
+  .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .flow li { grid-template-columns: 28px minmax(0, 1fr); align-items: baseline; }
+  .flow li > * { grid-column: 2; }
+  .flow li::before { grid-row: 1 / span 2; }
+  .sim { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .sheet { grid-template-columns: minmax(0, 1fr); }
+  .step { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .step::before { width: 36px; height: 36px; font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+<style>body{margin:0}</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <p class="eyebrow">Al Burhan Academy · Workshop Vibe Coding</p>
+    <h1>Toko WhatsApp Pertamaku</h1>
+    <p class="lead">Dalam satu sesi, setiap peserta membuat toko online sendiri: katalog produk, keranjang belanja, dan tombol pesan yang langsung membuka WhatsApp penjual. Kodenya ditulis AI dari perintah berbahasa Indonesia, lalu tokonya dipasang gratis di GitHub Pages.</p>
+    <dl class="facts">
+      <div><dt>Durasi</dt><dd>± 3 jam</dd></div>
+      <div><dt>Level</dt><dd>Pemula, tanpa pengalaman coding</dd></div>
+      <div><dt>Biaya alat</dt><dd>Rp0</dd></div>
+      <div><dt>Bawa</dt><dd>Laptop, HP dengan WhatsApp, email aktif</dd></div>
+    </dl>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Daftar isi">
+      <p class="eyebrow">Isi materi</p>
+      <ol>
+        <li><a href="#hasil">Yang akan dibuat</a></li>
+        <li><a href="#istilah">Istilah penting</a></li>
+        <li><a href="#cara-kerja">Cara kerja checkout</a></li>
+        <li><a href="#rundown">Rundown</a></li>
+        <li><a href="#langkah">Langkah praktik</a></li>
+        <li><a href="#masalah">Kalau ada masalah</a></li>
+        <li><a href="#catatan">Catatan penting</a></li>
+        <li><a href="#tantangan">Tantangan</a></li>
+        <li><a href="#cadangan">Kode cadangan</a></li>
+      </ol>
+    </nav>
+
+    <main class="content">
+      <section id="hasil">
+        <p class="eyebrow">Bagian 1</p>
+        <h2>Yang akan dibuat</h2>
+        <div class="section-text">
+          <p>Satu halaman toko yang berjalan tanpa server dan tanpa database. Semua ada di satu file bernama <code>index.html</code>. Pembayaran dan konfirmasi tetap dilakukan lewat chat WhatsApp seperti biasa, jadi cocok untuk UMKM jamaah yang sudah terbiasa jualan lewat WA.</p>
+          <p>Begini perjalanan seorang pembeli di toko yang akan kita buat:</p>
+        </div>
+        <ol class="flow">
+          <li><strong>Buka link toko</strong><span>Dari HP atau laptop, misalnya dari status WA.</span></li>
+          <li><strong>Pilih produk</strong><span>Tekan "Tambah ke keranjang".</span></li>
+          <li><strong>Cek keranjang</strong><span>Atur jumlah, total dihitung otomatis.</span></li>
+          <li><strong>Isi nama dan alamat</strong><span>Lalu tekan "Pesan via WhatsApp".</span></li>
+          <li class="wa"><strong>WhatsApp terbuka</strong><span>Pesan pesanan sudah terisi, tinggal kirim ke penjual.</span></li>
+        </ol>
+      </section>
+
+      <section id="istilah">
+        <p class="eyebrow">Bagian 2</p>
+        <h2>Istilah penting</h2>
+        <dl class="terms">
+          <div><dt>HTML</dt><dd>Kerangka dan isi halaman: judul, teks, gambar, tombol.</dd></div>
+          <div><dt>CSS</dt><dd>Tampilan halaman: warna, ukuran huruf, tata letak.</dd></div>
+          <div><dt>JavaScript</dt><dd>Perilaku halaman: menambah ke keranjang, menghitung total, membuka WhatsApp.</dd></div>
+          <div><dt>Vibe coding</dt><dd>Membuat program dengan menjelaskan keinginan ke AI dalam bahasa sehari-hari, lalu memperbaikinya lewat percakapan.</dd></div>
+          <div><dt>Prompt</dt><dd>Perintah atau permintaan yang kita ketik ke AI. Makin jelas prompt-nya, makin bagus hasilnya.</dd></div>
+          <div><dt>GitHub</dt><dd>Tempat menyimpan file proyek secara online. Ibarat Google Drive khusus kode.</dd></div>
+          <div><dt>Repository (repo)</dt><dd>Satu "folder proyek" di GitHub. Satu toko, satu repo.</dd></div>
+          <div><dt>GitHub Pages</dt><dd>Layanan gratis GitHub yang mengubah repo menjadi website dengan alamat sendiri.</dd></div>
+        </dl>
+      </section>
+
+      <section id="cara-kerja">
+        <p class="eyebrow">Bagian 3</p>
+        <h2>Cara kerja checkout ke WhatsApp</h2>
+        <div class="section-text">
+          <p>Rahasianya hanya sebuah link. WhatsApp menyediakan alamat <code>wa.me</code>: kalau dibuka, WhatsApp langsung membuka chat ke nomor tertentu dengan pesan yang sudah terisi. Tugas kode kita hanya menyusun link itu dari isi keranjang.</p>
+        </div>
+        <div class="url" aria-label="Susunan link WhatsApp">
+          <span>https://wa.me/</span><span class="n">6281xxxxxxxxx</span><span>?text=</span><span class="t">Assalamu%27alaikum%2C%20saya%20mau%20pesan...</span>
+        </div>
+        <ul class="url-legend">
+          <li><code>https://wa.me/</code> alamat tetap dari WhatsApp.</li>
+          <li><code>6281…</code> nomor penjual, awali 62, tanpa 0, +, spasi, atau tanda hubung.</li>
+          <li><code>?text=</code> tanda bahwa setelahnya adalah isi pesan.</li>
+          <li>Isi pesan diubah dengan <code>encodeURIComponent</code> supaya spasi dan baris baru tidak merusak link.</li>
+        </ul>
+
+        <h3>Coba simulasinya</h3>
+        <p class="hint">Tambah produk contoh di bawah dan lihat pesan WhatsApp yang terbentuk. Isi nomor WhatsApp Anda sendiri kalau ingin mencoba tombolnya.</p>
+        <div class="sim">
+          <div class="sim-products" id="sim-products"></div>
+          <div class="sim-out">
+            <label class="field" for="sim-wa">Nomor WhatsApp penjual
+              <input id="sim-wa" inputmode="numeric" placeholder="Contoh: 081234… atau 6281234…" autocomplete="off">
+            </label>
+            <div class="bubble" id="sim-bubble" aria-live="polite"></div>
+            <div class="link-out" id="sim-link"></div>
+            <a class="wa-btn" id="sim-btn" href="#" target="_blank" rel="noopener" aria-disabled="true">Buka di WhatsApp</a>
+            <p class="hint" id="sim-hint">Isi nomor dan pilih minimal satu produk untuk mengaktifkan tombol.</p>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-head"><span>Inti kode checkout</span><button class="copy" type="button" data-copy="core-code">Salin</button></div>
+          <pre class="code" id="core-code">const NOMOR_WA = "62XXXXXXXXXXX";   // nomor penjual
+
+let teks = "Assalamu'alaikum, saya mau pesan:\n\n";
+teks += "1. Kurma Ajwa 250 g x2 = Rp170.000\n";
+teks += "\nTotal: Rp170.000\nNama: Fulan\nAlamat: Jl. ...";
+
+// buka WhatsApp dengan pesan yang sudah terisi
+window.open("https://wa.me/" + NOMOR_WA + "?text=" + encodeURIComponent(teks), "_blank");</pre>
+        </div>
+      </section>
+
+      <section id="rundown">
+        <p class="eyebrow">Bagian 4</p>
+        <h2>Rundown workshop</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Waktu</th><th>Sesi</th><th>Hasil</th></tr></thead>
+            <tbody>
+              <tr><td class="time">00:00–00:15</td><td>Pembukaan dan demo toko jadi</td><td>Peserta tahu target akhirnya</td></tr>
+              <tr><td class="time">00:15–00:35</td><td>Persiapan: daftar GitHub, buka asisten AI, isi lembar kerja</td><td>Akun siap, data toko siap</td></tr>
+              <tr><td class="time">00:35–01:15</td><td>Praktik 1: buat toko dengan prompt, simpan, buka di browser</td><td>Toko jalan di laptop sendiri</td></tr>
+              <tr class="break"><td class="time">01:15–01:30</td><td>Istirahat, sholat</td><td></td></tr>
+              <tr><td class="time">01:30–02:05</td><td>Praktik 2: uji checkout ke WA, perbaiki tampilan dengan prompt lanjutan</td><td>Pesanan masuk ke WA</td></tr>
+              <tr><td class="time">02:05–02:40</td><td>Praktik 3: upload ke GitHub dan aktifkan GitHub Pages</td><td>Toko punya link online</td></tr>
+              <tr><td class="time">02:40–03:00</td><td>Pamer hasil, saling coba pesan, tanya jawab</td><td>Link dibagikan ke grup</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="langkah">
+        <p class="eyebrow">Bagian 5</p>
+        <h2>Langkah praktik</h2>
+        <ol class="steps">
+          <li class="step">
+            <div class="step-body">
+              <h3>Siapkan akun dan alat</h3>
+              <ul>
+                <li>Akun <strong>GitHub</strong> gratis di <a href="https://github.com/signup" target="_blank" rel="noopener">github.com/signup</a>. Pilih username yang rapi, karena akan menjadi bagian alamat toko.</li>
+                <li>Satu <strong>asisten AI</strong>, pilih yang sudah biasa dipakai: Claude, ChatGPT, atau Gemini. Versi gratis sudah cukup.</li>
+                <li>Aplikasi pengetik teks polos: <strong>Notepad</strong> (Windows) atau <strong>TextEdit</strong> (Mac). Peserta yang ingin lebih nyaman boleh memasang <strong>VS Code</strong>.</li>
+                <li>Satu folder baru di laptop, misalnya <code>toko-saya</code>, berisi foto produk.</li>
+              </ul>
+              <p class="note"><strong>Tips foto:</strong> beri nama file huruf kecil tanpa spasi, misalnya <code>kurma-ajwa.jpg</code>. Ukuran di bawah 500 KB supaya toko cepat dibuka.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-body">
+              <h3>Isi lembar kerja toko</h3>
+              <p>Isian di bawah langsung menyusun prompt di langkah berikutnya. Contoh sudah terisi, silakan ganti dengan data toko Anda.</p>
+              <div class="sheet">
+                <label class="field" for="f-nama">Nama toko
+                  <input id="f-nama" value="Toko Berkah">
+                </label>
+                <label class="field" for="f-wa">Nomor WhatsApp penjual <small>boleh 08…, nanti diubah jadi 62…</small>
+                  <input id="f-wa" inputmode="numeric" placeholder="081234567xxx">
+                </label>
+                <label class="field full" for="f-desk">Deskripsi singkat
+                  <input id="f-desk" value="Oleh-oleh dan kebutuhan ibadah dari jamaah sekitar masjid">
+                </label>
+                <label class="field" for="f-warna">Warna utama
+                  <input id="f-warna" value="hijau tua">
+                </label>
+                <label class="field" for="f-gaya">Kesan tampilan
+                  <input id="f-gaya" value="bersih, ramah, mudah dibaca orang tua">
+                </label>
+                <label class="field full" for="f-produk">Daftar produk <small>satu baris satu produk: nama | harga | nama file foto (boleh kosong)</small>
+                  <textarea id="f-produk" rows="4">Kurma Ajwa 250 g | 85000 | kurma-ajwa.jpg
+Madu Hutan 500 ml | 120000 | madu.jpg
+Sarung Tenun | 175000 |
+Minyak Zaitun 250 ml | 65000 |</textarea>
+                </label>
+              </div>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-body">
+              <h3>Minta AI membuatkan toko</h3>
+              <p>Salin prompt ini, tempel di asisten AI, lalu kirim. AI akan membalas dengan kode lengkap. Tekan tombol <em>Copy</em> di pojok blok kode balasan AI.</p>
+              <div class="box">
+                <div class="box-head"><span>Prompt utama</span><button class="copy" type="button" data-copy="prompt-main">Salin prompt</button></div>
+                <pre id="prompt-main"></pre>
+              </div>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-body">
+              <h3>Simpan dan coba di laptop</h3>
+              <ol>
+                <li>Buka Notepad, tempel kode dari AI.</li>
+                <li>Pilih <em>Save As</em>, beri nama <code>index.html</code>, simpan di folder <code>toko-saya</code> bersama foto. Di Notepad, ubah <em>Save as type</em> menjadi <em>All files</em>.</li>
+                <li>Klik dua kali <code>index.html</code>. Toko terbuka di browser.</li>
+                <li>Coba tambah produk, isi nama dan alamat, lalu tekan tombol pesan. WhatsApp Web atau aplikasi WhatsApp harus terbuka dengan pesan pesanan.</li>
+              </ol>
+              <p class="note"><strong>Pengguna Mac:</strong> di TextEdit pilih menu <em>Format → Make Plain Text</em> sebelum menempel kode. Kalau tidak, file tersimpan sebagai dokumen biasa dan tidak bisa dibuka sebagai website.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-body">
+              <h3>Perbaiki dengan prompt lanjutan</h3>
+              <p>Inilah inti vibe coding: lihat hasilnya, sampaikan apa yang kurang, ulangi. Minta satu perubahan setiap kali supaya mudah dicek. Setiap AI membalas kode baru, timpa isi <code>index.html</code> lalu muat ulang browser.</p>
+              <div class="mini-prompts">
+                <div class="box"><div class="box-head"><span>Tampilan</span><button class="copy" type="button" data-copy="p1">Salin</button></div><pre id="p1">Ubah tampilan kartu produk jadi 2 kolom di HP dan 4 kolom di laptop. Berikan kode index.html lengkapnya lagi.</pre></div>
+                <div class="box"><div class="box-head"><span>Fitur</span><button class="copy" type="button" data-copy="p2">Salin</button></div><pre id="p2">Tambahkan tombol keranjang melayang di pojok kanan bawah yang menampilkan jumlah barang. Kalau diklik, halaman bergulir ke bagian keranjang. Berikan kode index.html lengkapnya lagi.</pre></div>
+                <div class="box"><div class="box-head"><span>Pesan WA</span><button class="copy" type="button" data-copy="p3">Salin</button></div><pre id="p3">Tambahkan pilihan "Ambil di masjid" atau "Dikirim" pada form checkout. Kalau "Ambil di masjid", alamat tidak wajib. Pilihan ini ikut tertulis di pesan WhatsApp. Berikan kode index.html lengkapnya lagi.</pre></div>
+                <div class="box"><div class="box-head"><span>Kalau error</span><button class="copy" type="button" data-copy="p4">Salin</button></div><pre id="p4">Tombol "Pesan via WhatsApp" tidak melakukan apa-apa saat saya klik. Ini kode saya: [tempel kode]. Tolong cari penyebabnya dan berikan kode index.html lengkap yang sudah diperbaiki.</pre></div>
+              </div>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-body">
+              <h3>Upload ke GitHub</h3>
+              <ol>
+                <li>Masuk GitHub, klik tombol <strong>+</strong> di kanan atas, pilih <strong>New repository</strong>.</li>
+                <li>Isi <em>Repository name</em>, misalnya <code>toko-berkah</code>. Pilih <strong>Public</strong>, lalu klik <strong>Create repository</strong>.</li>
+                <li>Di halaman repo baru, klik link <strong>uploading an existing file</strong>.</li>
+                <li>Seret <code>index.html</code> dan semua foto ke kotak upload. Klik <strong>Commit changes</strong>.</li>
+              </ol>
+              <p class="note"><strong>Penting:</strong> nama file utama harus persis <code>index.html</code>, huruf kecil semua, dan berada langsung di repo, bukan di dalam folder lain.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-body">
+              <h3>Aktifkan GitHub Pages</h3>
+              <ol>
+                <li>Di repo, buka tab <strong>Settings</strong>, lalu menu <strong>Pages</strong> di sebelah kiri.</li>
+                <li>Pada <em>Build and deployment</em>, bagian <em>Source</em>, pilih <strong>Deploy from a branch</strong>.</li>
+                <li>Pada <em>Branch</em>, pilih <strong>main</strong> dan folder <strong>/ (root)</strong>, lalu klik <strong>Save</strong>.</li>
+                <li>Tunggu 1–2 menit, lalu muat ulang halaman Settings → Pages. Alamat toko muncul di bagian atas: <code>https://username.github.io/toko-berkah/</code></li>
+              </ol>
+              <p>Buka alamat itu dari HP, coba pesan sekali, lalu bagikan link-nya.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-body">
+              <h3>Mengubah produk setelah online</h3>
+              <ul>
+                <li>Buka repo, klik <code>index.html</code>, lalu ikon pensil (<em>Edit this file</em>).</li>
+                <li>Ganti harga atau nama produk di bagian daftar produk, lalu klik <strong>Commit changes</strong>.</li>
+                <li>Foto baru diunggah lewat <strong>Add file → Upload files</strong>.</li>
+                <li>Perubahan tampil sekitar 1 menit kemudian. Kalau belum berubah, muat ulang halaman toko.</li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section id="masalah">
+        <p class="eyebrow">Bagian 6</p>
+        <h2>Kalau ada masalah</h2>
+        <div class="faq">
+          <details><summary>Foto produk tidak muncul</summary><div><p>Nama file di kode harus sama persis dengan nama file foto, termasuk huruf besar-kecil dan ekstensinya (<code>.jpg</code> berbeda dengan <code>.JPG</code>). Pastikan foto ikut di-upload ke repo yang sama.</p></div></details>
+          <details><summary>WhatsApp terbuka tapi nomornya salah atau "nomor tidak valid"</summary><div><p>Nomor di kode harus berawalan <code>62</code> tanpa angka 0 di depan, tanpa <code>+</code>, spasi, atau tanda hubung. Contoh benar: <code>6281234567xxx</code>.</p></div></details>
+          <details><summary>Pesan WA terpotong atau barisnya berantakan</summary><div><p>Biasanya karena isi pesan tidak dikodekan. Pastikan kode memakai <code>encodeURIComponent(teks)</code> saat menyusun link.</p></div></details>
+          <details><summary>Saat file diklik, yang muncul malah tulisan kode</summary><div><p>File tersimpan sebagai <code>index.html.txt</code> atau dokumen format kaya. Simpan ulang dengan tipe <em>All files</em> (Notepad) atau setelah <em>Make Plain Text</em> (TextEdit).</p></div></details>
+          <details><summary>Link GitHub Pages menampilkan "404"</summary><div><p>Tunggu 2 menit lagi, lalu cek tiga hal: repo berstatus Public, file utama bernama <code>index.html</code>, dan Pages sudah diset ke branch <code>main</code> / root.</p></div></details>
+          <details><summary>Kode dari AI terpotong atau tidak lengkap</summary><div><p>Ketik ke AI: <em>"Lanjutkan kodenya dari bagian yang terpotong"</em>, atau minta ulang dengan <em>"Berikan kode index.html lengkap dalam satu blok"</em>. Kalau tetap gagal, pakai kode cadangan di bagian akhir materi.</p></div></details>
+        </div>
+      </section>
+
+      <section id="catatan">
+        <p class="eyebrow">Bagian 7</p>
+        <h2>Catatan penting</h2>
+        <div class="warn">
+          <p><strong>GitHub Pages untuk belajar dan etalase.</strong> Aturan pemakaian GitHub Pages menyebut layanan ini tidak ditujukan sebagai hosting gratis untuk menjalankan bisnis online atau situs e-commerce. Untuk latihan dan portofolio, GitHub Pages sangat cocok. Kalau toko dipakai sungguhan untuk berjualan rutin, file yang sama bisa dipindah ke layanan seperti Netlify atau Cloudflare Pages yang juga punya paket gratis.</p>
+          <p><strong>Semua isi toko bersifat publik.</strong> Repo Public bisa dilihat siapa saja, termasuk nomor WhatsApp di dalam kode. Gunakan nomor khusus jualan, dan jangan simpan data pribadi pembeli, password, atau nomor rekening pribadi di repo.</p>
+          <p><strong>Tetap cek hasil AI.</strong> AI bisa salah. Selalu uji sendiri: tambah produk, ubah jumlah, cek total, dan kirim pesan percobaan sebelum link dibagikan.</p>
+        </div>
+      </section>
+
+      <section id="tantangan">
+        <p class="eyebrow">Bagian 8</p>
+        <h2>Tantangan untuk yang sudah selesai</h2>
+        <ul class="checks">
+          <li><label><input type="checkbox" id="c1"> Tambahkan kolom pencarian produk di atas katalog.</label></li>
+          <li><label><input type="checkbox" id="c2"> Kelompokkan produk per kategori, misalnya Makanan, Busana, Perlengkapan Ibadah.</label></li>
+          <li><label><input type="checkbox" id="c3"> Simpan isi keranjang supaya tidak hilang saat halaman dimuat ulang (minta AI memakai localStorage).</label></li>
+          <li><label><input type="checkbox" id="c4"> Tampilkan label "Habis" dan matikan tombol untuk produk yang stoknya kosong.</label></li>
+          <li><label><input type="checkbox" id="c5"> Tambahkan bagian "Tentang kami" dan tombol chat WA tanpa pesanan untuk bertanya.</label></li>
+        </ul>
+      </section>
+
+      <section id="cadangan">
+        <p class="eyebrow">Bagian 9</p>
+        <h2>Kode cadangan</h2>
+        <div class="section-text">
+          <p>Kode toko lengkap yang sudah jadi, untuk peserta yang tertinggal atau kalau AI sedang bermasalah. Simpan sebagai <code>index.html</code>, lalu ganti tiga bagian bertanda <code>GANTI</code>: nomor WhatsApp, daftar produk, dan nama toko di bagian <code>&lt;header&gt;</code>.</p>
+        </div>
+        <div class="box">
+          <div class="box-head"><span>index.html</span><button class="copy" type="button" data-copy="starter">Salin kode</button></div>
+          <pre class="code" id="starter">&lt;!DOCTYPE html&gt;
+&lt;html lang="id"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;Toko Berkah&lt;/title&gt;
+&lt;style&gt;
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #f6f6f4; color: #222; }
+  header { background: #1f6f50; color: #fff; padding: 24px 16px; text-align: center; }
+  header h1 { margin: 0 0 4px; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px; }
+  .produk { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .kartu { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: flex; flex-direction: column; }
+  .kartu img, .foto-kosong { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #dfeee7; display: grid; place-items: center; color: #1f6f50; font-weight: bold; text-align: center; padding: 8px; }
+  .isi { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .harga { color: #1f6f50; font-weight: bold; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 8px; padding: 10px 14px; }
+  .tambah { background: #1f6f50; color: #fff; margin-top: auto; }
+  .keranjang { background: #fff; border-radius: 12px; padding: 16px; margin-top: 24px; }
+  .baris { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee; }
+  .baris span:first-child { flex: 1; }
+  .kecil { padding: 4px 10px; background: #eee; }
+  label { display: block; margin-top: 12px; }
+  input, textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid #ccc; border-radius: 8px; margin-top: 4px; }
+  .total { text-align: right; font-weight: bold; margin-top: 12px; }
+  .pesan { background: #25d366; color: #fff; width: 100%; margin-top: 16px; font-weight: bold; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+  &lt;h1&gt;Toko Berkah&lt;/h1&gt;
+  &lt;p&gt;Oleh-oleh dan kebutuhan ibadah, pesan langsung lewat WhatsApp.&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+  &lt;section class="produk" id="daftar-produk"&gt;&lt;/section&gt;
+  &lt;section class="keranjang"&gt;
+    &lt;h2&gt;Keranjang&lt;/h2&gt;
+    &lt;div id="isi-keranjang"&gt;&lt;/div&gt;
+    &lt;p class="total" id="total"&gt;Total: Rp0&lt;/p&gt;
+    &lt;label&gt;Nama pembeli &lt;input id="nama"&gt;&lt;/label&gt;
+    &lt;label&gt;Alamat pengiriman &lt;textarea id="alamat" rows="2"&gt;&lt;/textarea&gt;&lt;/label&gt;
+    &lt;button class="pesan" onclick="pesanWA()"&gt;Pesan via WhatsApp&lt;/button&gt;
+  &lt;/section&gt;
+&lt;/main&gt;
+&lt;script&gt;
+  // 1. GANTI dengan nomor WhatsApp penjual: awali 62, tanpa 0, +, atau spasi
+  const NOMOR_WA = "62XXXXXXXXXXX";
+
+  // 2. GANTI daftar produk. Foto boleh dikosongkan: ""
+  const produk = [
+    { nama: "Kurma Ajwa 250 g", harga: 85000, foto: "kurma.jpg" },
+    { nama: "Madu Hutan 500 ml", harga: 120000, foto: "" },
+    { nama: "Sarung Tenun", harga: 175000, foto: "" },
+  ];
+
+  const keranjang = {}; // nomor urut produk -&gt; jumlah
+  const rupiah = (n) =&gt; "Rp" + n.toLocaleString("id-ID");
+
+  function tampilkanProduk() {
+    document.getElementById("daftar-produk").innerHTML = produk.map((p, i) =&gt; `
+      &lt;div class="kartu"&gt;
+        ${p.foto ? `&lt;img src="${p.foto}" alt="${p.nama}"&gt;` : `&lt;div class="foto-kosong"&gt;${p.nama}&lt;/div&gt;`}
+        &lt;div class="isi"&gt;
+          &lt;strong&gt;${p.nama}&lt;/strong&gt;
+          &lt;span class="harga"&gt;${rupiah(p.harga)}&lt;/span&gt;
+          &lt;button class="tambah" onclick="ubah(${i}, 1)"&gt;Tambah ke keranjang&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;`).join("");
+  }
+
+  function ubah(i, n) {
+    keranjang[i] = (keranjang[i] || 0) + n;
+    if (keranjang[i] &lt;= 0) delete keranjang[i];
+    tampilkanKeranjang();
+  }
+
+  function tampilkanKeranjang() {
+    const isi = Object.keys(keranjang);
+    let total = 0;
+    let html = "";
+    isi.forEach((i) =&gt; {
+      const p = produk[i];
+      const jml = keranjang[i];
+      total += p.harga * jml;
+      html += `&lt;div class="baris"&gt;
+        &lt;span&gt;${p.nama}&lt;/span&gt;
+        &lt;button class="kecil" onclick="ubah(${i}, -1)"&gt;-&lt;/button&gt;
+        &lt;span&gt;${jml}&lt;/span&gt;
+        &lt;button class="kecil" onclick="ubah(${i}, 1)"&gt;+&lt;/button&gt;
+        &lt;span&gt;${rupiah(p.harga * jml)}&lt;/span&gt;
+      &lt;/div&gt;`;
+    });
+    document.getElementById("isi-keranjang").innerHTML = html || "&lt;p&gt;Keranjang masih kosong.&lt;/p&gt;";
+    document.getElementById("total").textContent = "Total: " + rupiah(total);
+  }
+
+  function pesanWA() {
+    const isi = Object.keys(keranjang);
+    const nama = document.getElementById("nama").value.trim();
+    const alamat = document.getElementById("alamat").value.trim();
+    if (isi.length === 0) return alert("Keranjang masih kosong.");
+    if (!nama || !alamat) return alert("Isi nama dan alamat dulu, ya.");
+
+    let total = 0;
+    let teks = "Assalamu'alaikum, saya mau pesan:\n\n";
+    isi.forEach((i, no) =&gt; {
+      const p = produk[i];
+      const jml = keranjang[i];
+      total += p.harga * jml;
+      teks += `${no + 1}. ${p.nama} x${jml} = ${rupiah(p.harga * jml)}\n`;
+    });
+    teks += `\nTotal: ${rupiah(total)}\nNama: ${nama}\nAlamat: ${alamat}`;
+
+    // 3. Buka WhatsApp dengan pesan yang sudah terisi
+    window.open("https://wa.me/" + NOMOR_WA + "?text=" + encodeURIComponent(teks), "_blank");
+  }
+
+  tampilkanProduk();
+  tampilkanKeranjang();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>Materi workshop Al Burhan Academy, Masjid Al-Burhan Surabaya.</footer>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
+  const nomorWA = (v) => {
+    let d = (v || "").replace(/\D/g, "");
+    if (d.startsWith("0")) d = "62" + d.slice(1);
+    else if (d.startsWith("8")) d = "62" + d;
+    return d;
+  };
+  const nomorValid = (d) => /^62\d{8,13}$/.test(d);
+
+  // Copy buttons
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const el = $(btn.dataset.copy);
+      const label = btn.textContent;
+      const done = (t) => { btn.textContent = t; setTimeout(() => (btn.textContent = label), 1600); };
+      const select = () => { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done("Tekan Ctrl+C"); };
+      try {
+        navigator.clipboard.writeText(el.textContent).then(() => done("Tersalin"), select);
+      } catch { select(); }
+    });
+  });
+
+  // Prompt builder
+  const fields = ["f-nama", "f-wa", "f-desk", "f-warna", "f-gaya", "f-produk"];
+  function buildPrompt() {
+    const v = (id) => $(id).value.trim();
+    const wa = nomorWA(v("f-wa"));
+    const produk = v("f-produk").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+      const [nama = "", harga = "", foto = ""] = l.split("|").map((x) => x.trim());
+      const h = harga.replace(/\D/g, "");
+      return `- ${nama}, harga ${h ? rupiah(Number(h)) : "[harga]"}, foto: ${foto || "belum ada"}`;
+    });
+    $("prompt-main").textContent =
+`Buatkan saya website toko online sederhana dalam SATU file index.html (HTML, CSS, dan JavaScript jadi satu). Tanpa framework, tanpa database, tanpa library dari luar.
+
+Nama toko: ${v("f-nama") || "[nama toko]"}
+Deskripsi: ${v("f-desk") || "[deskripsi singkat]"}
+Nomor WhatsApp penjual: ${nomorValid(wa) ? wa : "[nomor WA, awali 62]"}
+Warna utama: ${v("f-warna") || "bebas"}
+Kesan tampilan: ${v("f-gaya") || "bersih dan mudah dibaca"}
+
+Daftar produk:
+${produk.join("\n") || "- [nama produk], harga [harga], foto: belum ada"}
+
+Fitur yang saya mau:
+1. Tampil rapi di HP dan laptop.
+2. Setiap produk tampil sebagai kartu berisi foto, nama, harga dalam format Rupiah, dan tombol "Tambah ke keranjang". Foto ada di folder yang sama dengan index.html. Kalau foto belum ada, tampilkan kotak berwarna berisi nama produk.
+3. Keranjang belanja: bisa menambah, mengurangi, dan menghapus barang, serta menampilkan total harga.
+4. Form checkout berisi nama pembeli dan alamat pengiriman, keduanya wajib diisi.
+5. Tombol "Pesan via WhatsApp" yang membuka https://wa.me/NOMOR?text=PESAN. Pesan berisi salam, daftar barang dengan jumlah dan subtotal, total harga, nama, dan alamat pembeli. Isi pesan dikodekan dengan encodeURIComponent.
+6. Letakkan nomor WhatsApp dan daftar produk di bagian atas JavaScript, dengan komentar berbahasa Indonesia, supaya mudah saya ganti sendiri.
+
+Berikan kode lengkap dalam satu blok, lalu jelaskan singkat cara menyimpan dan membukanya.`;
+  }
+  fields.forEach((id) => $(id).addEventListener("input", buildPrompt));
+  buildPrompt();
+
+  // Checkout simulator
+  const items = [
+    { nama: "Kurma Ajwa 250 g", harga: 85000 },
+    { nama: "Madu Hutan 500 ml", harga: 120000 },
+    { nama: "Sarung Tenun", harga: 175000 },
+  ];
+  const qty = [2, 0, 1];
+  const list = $("sim-products");
+  items.forEach((p, i) => {
+    const row = document.createElement("div");
+    row.className = "sim-item";
+    row.innerHTML = `<div><strong>${p.nama}</strong><small>${rupiah(p.harga)} · contoh</small></div>
+      <div class="qty"><button type="button" aria-label="Kurangi ${p.nama}">−</button><output id="q${i}">0</output><button type="button" aria-label="Tambah ${p.nama}">+</button></div>`;
+    const [minus, plus] = row.querySelectorAll("button");
+    minus.addEventListener("click", () => { qty[i] = Math.max(0, qty[i] - 1); renderSim(); });
+    plus.addEventListener("click", () => { qty[i] = Math.min(99, qty[i] + 1); renderSim(); });
+    list.appendChild(row);
+  });
+  function renderSim() {
+    let total = 0, no = 0;
+    let teks = "Assalamu'alaikum, saya mau pesan:\n\n";
+    items.forEach((p, i) => {
+      $("q" + i).textContent = qty[i];
+      if (!qty[i]) return;
+      total += p.harga * qty[i];
+      teks += `${++no}. ${p.nama} x${qty[i]} = ${rupiah(p.harga * qty[i])}\n`;
+    });
+    teks += `\nTotal: ${rupiah(total)}\nNama: Fulan (contoh)\nAlamat: Jl. Contoh No. 1, Surabaya`;
+    const wa = nomorWA($("sim-wa").value);
+    const ok = nomorValid(wa) && no > 0;
+    const link = "https://wa.me/" + (nomorValid(wa) ? wa : "62xxxxxxxxxx") + "?text=" + encodeURIComponent(teks);
+    $("sim-bubble").textContent = no ? teks : "Keranjang masih kosong. Tambah produk di sebelah kiri.";
+    $("sim-link").textContent = link;
+    const btn = $("sim-btn");
+    btn.href = ok ? link : "#";
+    btn.setAttribute("aria-disabled", String(!ok));
+    $("sim-hint").textContent = ok ? "Tombol akan membuka WhatsApp di tab baru. Pesan belum terkirim sampai Anda menekan kirim di WhatsApp." : "Isi nomor dan pilih minimal satu produk untuk mengaktifkan tombol.";
+  }
+  $("sim-wa").addEventListener("input", renderSim);
+  renderSim();
+})();
+</script>
+</body>
+</html>
