@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Materi workshop vibe coding Al Burhan Academy: membuat toko online statis yang checkout ke WhatsApp dan dipasang gratis di GitHub Pages.">
+<meta name="description" content="Materi workshop vibe coding Al Burhan Academy: membuat toko online statis yang checkout ke WhatsApp dan dipasang gratis di Netlify.">
 <title>Personal E-Commerce Pertamaku</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -185,7 +185,7 @@ html { scroll-behavior: smooth; }
   <header class="hero">
     <p class="eyebrow">Al Burhan Academy · Workshop Vibe Coding</p>
     <h1>Personal E-Commerce Pertamaku</h1>
-    <p class="lead">Dalam satu sesi, setiap peserta membuat toko online sendiri: katalog produk, keranjang belanja, dan tombol pesan yang langsung membuka WhatsApp penjual. Kodenya ditulis AI dari perintah berbahasa Indonesia, lalu tokonya dipasang gratis di GitHub Pages.</p>
+    <p class="lead">Dalam satu sesi, setiap peserta membuat toko online sendiri: katalog produk, keranjang belanja, dan tombol pesan yang langsung membuka WhatsApp penjual. Kodenya ditulis AI dari perintah berbahasa Indonesia, lalu tokonya dipasang gratis di Netlify.</p>
     <dl class="facts">
       <div><dt>Durasi</dt><dd>± 3 jam</dd></div>
       <div><dt>Level</dt><dd>Pemula, tanpa pengalaman coding</dd></div>
@@ -237,9 +237,10 @@ html { scroll-behavior: smooth; }
           <div><dt>JavaScript</dt><dd>Perilaku halaman: menambah ke keranjang, menghitung total, membuka WhatsApp.</dd></div>
           <div><dt>Vibe coding</dt><dd>Membuat program dengan menjelaskan keinginan ke AI dalam bahasa sehari-hari, lalu memperbaikinya lewat percakapan.</dd></div>
           <div><dt>Prompt</dt><dd>Perintah atau permintaan yang kita ketik ke AI. Makin jelas prompt-nya, makin bagus hasilnya.</dd></div>
-          <div><dt>GitHub</dt><dd>Tempat menyimpan file proyek secara online. Ibarat Google Drive khusus kode.</dd></div>
-          <div><dt>Repository (repo)</dt><dd>Satu "folder proyek" di GitHub. Satu toko, satu repo.</dd></div>
-          <div><dt>GitHub Pages</dt><dd>Layanan gratis GitHub yang mengubah repo menjadi website dengan alamat sendiri.</dd></div>
+          <div><dt>Hosting</dt><dd>Tempat menitipkan file website supaya bisa dibuka siapa saja lewat internet.</dd></div>
+          <div><dt>Netlify</dt><dd>Layanan hosting website yang punya paket gratis. Kita pakai untuk memasang toko tanpa perlu server sendiri.</dd></div>
+          <div><dt>Netlify Drop</dt><dd>Cara termudah memasang website di Netlify: folder toko cukup diseret ke halaman Netlify, lalu langsung dapat link.</dd></div>
+          <div><dt>Deploy</dt><dd>Proses mengunggah file toko ke hosting sampai toko bisa dibuka lewat link.</dd></div>
         </dl>
       </section>
 
@@ -295,11 +296,11 @@ window.open("https://wa.me/" + NOMOR_WA + "?text=" + encodeURIComponent(teks), "
             <thead><tr><th>Waktu</th><th>Sesi</th><th>Hasil</th></tr></thead>
             <tbody>
               <tr><td class="time">00:00–00:15</td><td>Pembukaan dan demo toko jadi</td><td>Peserta tahu target akhirnya</td></tr>
-              <tr><td class="time">00:15–00:35</td><td>Persiapan: daftar GitHub, buka asisten AI, isi lembar kerja</td><td>Akun siap, data toko siap</td></tr>
+              <tr><td class="time">00:15–00:35</td><td>Persiapan: daftar Netlify, buka asisten AI, isi lembar kerja</td><td>Akun siap, data toko siap</td></tr>
               <tr><td class="time">00:35–01:15</td><td>Praktik 1: buat toko dengan prompt, simpan, buka di browser</td><td>Toko jalan di laptop sendiri</td></tr>
               <tr class="break"><td class="time">01:15–01:30</td><td>Istirahat, sholat</td><td></td></tr>
               <tr><td class="time">01:30–02:05</td><td>Praktik 2: uji checkout ke WA, perbaiki tampilan dengan prompt lanjutan</td><td>Pesanan masuk ke WA</td></tr>
-              <tr><td class="time">02:05–02:40</td><td>Praktik 3: upload ke GitHub dan aktifkan GitHub Pages</td><td>Toko punya link online</td></tr>
+              <tr><td class="time">02:05–02:40</td><td>Praktik 3: deploy toko ke Netlify dan rapikan alamatnya</td><td>Toko punya link online</td></tr>
               <tr><td class="time">02:40–03:00</td><td>Pamer hasil, saling coba pesan, tanya jawab</td><td>Link dibagikan ke grup</td></tr>
             </tbody>
           </table>
@@ -314,10 +315,10 @@ window.open("https://wa.me/" + NOMOR_WA + "?text=" + encodeURIComponent(teks), "
             <div class="step-body">
               <h3>Siapkan akun dan alat</h3>
               <ul>
-                <li>Akun <strong>GitHub</strong> gratis di <a href="https://github.com/signup" target="_blank" rel="noopener">github.com/signup</a>. Pilih username yang rapi, karena akan menjadi bagian alamat toko.</li>
+                <li>Akun <strong>Netlify</strong> gratis di <a href="https://app.netlify.com/signup" target="_blank" rel="noopener">app.netlify.com/signup</a>. Bisa mendaftar dengan email atau akun Google, tanpa kartu kredit.</li>
                 <li>Satu <strong>asisten AI</strong>, pilih yang sudah biasa dipakai: Claude, ChatGPT, atau Gemini. Versi gratis sudah cukup.</li>
                 <li>Aplikasi pengetik teks polos: <strong>Notepad</strong> (Windows) atau <strong>TextEdit</strong> (Mac). Peserta yang ingin lebih nyaman boleh memasang <strong>VS Code</strong>.</li>
-                <li>Satu folder baru di laptop, misalnya <code>toko-saya</code>, berisi foto produk.</li>
+                <li>Satu folder baru di laptop, misalnya <code>toko-saya</code>, berisi foto produk. Folder inilah yang nanti diseret ke Netlify.</li>
               </ul>
               <p class="note"><strong>Tips foto:</strong> beri nama file huruf kecil tanpa spasi, misalnya <code>kurma-ajwa.jpg</code>. Ukuran di bawah 500 KB supaya toko cepat dibuka.</p>
             </div>
@@ -392,27 +393,27 @@ Minyak Zaitun 250 ml | 65000 |</textarea>
 
           <li class="step">
             <div class="step-body">
-              <h3>Upload ke GitHub</h3>
+              <h3>Deploy toko ke Netlify</h3>
               <ol>
-                <li>Masuk GitHub, klik tombol <strong>+</strong> di kanan atas, pilih <strong>New repository</strong>.</li>
-                <li>Isi <em>Repository name</em>, misalnya <code>toko-berkah</code>. Pilih <strong>Public</strong>, lalu klik <strong>Create repository</strong>.</li>
-                <li>Di halaman repo baru, klik link <strong>uploading an existing file</strong>.</li>
-                <li>Seret <code>index.html</code> dan semua foto ke kotak upload. Klik <strong>Commit changes</strong>.</li>
+                <li>Rapikan isi folder <code>toko-saya</code>: di dalamnya harus ada <code>index.html</code> dan semua foto produk, tanpa folder tambahan.</li>
+                <li>Masuk ke akun Netlify, lalu buka <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>.</li>
+                <li>Seret <strong>folder</strong> <code>toko-saya</code> ke kotak garis putus-putus di halaman itu. Seret foldernya, bukan file satu per satu.</li>
+                <li>Tunggu beberapa detik. Netlify memberi alamat acak seperti <code>https://ceria-kurma-1a2b3c.netlify.app</code>, dan toko sudah bisa dibuka siapa saja.</li>
               </ol>
-              <p class="note"><strong>Penting:</strong> nama file utama harus persis <code>index.html</code>, huruf kecil semua, dan berada langsung di repo, bukan di dalam folder lain.</p>
+              <p class="note"><strong>Penting:</strong> nama file utama harus persis <code>index.html</code>, huruf kecil semua, dan berada langsung di dalam folder yang diseret. Kalau <code>index.html</code> tersimpan di dalam subfolder, Netlify tidak menemukan halaman depan toko.</p>
             </div>
           </li>
 
           <li class="step">
             <div class="step-body">
-              <h3>Aktifkan GitHub Pages</h3>
+              <h3>Rapikan alamat toko</h3>
               <ol>
-                <li>Di repo, buka tab <strong>Settings</strong>, lalu menu <strong>Pages</strong> di sebelah kiri.</li>
-                <li>Pada <em>Build and deployment</em>, bagian <em>Source</em>, pilih <strong>Deploy from a branch</strong>.</li>
-                <li>Pada <em>Branch</em>, pilih <strong>main</strong> dan folder <strong>/ (root)</strong>, lalu klik <strong>Save</strong>.</li>
-                <li>Tunggu 1–2 menit, lalu muat ulang halaman Settings → Pages. Alamat toko muncul di bagian atas: <code>https://username.github.io/toko-berkah/</code></li>
+                <li>Dari dashboard Netlify, klik situs yang baru dibuat.</li>
+                <li>Buka <strong>Site configuration</strong> (pada sebagian tampilan bernama <em>Site settings</em>) → <strong>General</strong> → <strong>Site details</strong>, lalu klik <strong>Change site name</strong>.</li>
+                <li>Isi nama yang mudah diingat, misalnya <code>toko-berkah-fulan</code>, lalu simpan. Alamat toko berubah menjadi <code>https://toko-berkah-fulan.netlify.app</code>.</li>
               </ol>
               <p>Buka alamat itu dari HP, coba pesan sekali, lalu bagikan link-nya.</p>
+              <p class="note">Nama situs dipakai bersama seluruh pengguna Netlify. Kalau nama yang diinginkan sudah dipakai orang lain, tambahkan kata pembeda seperti nama kota atau nama sendiri.</p>
             </div>
           </li>
 
@@ -420,11 +421,12 @@ Minyak Zaitun 250 ml | 65000 |</textarea>
             <div class="step-body">
               <h3>Mengubah produk setelah online</h3>
               <ul>
-                <li>Buka repo, klik <code>index.html</code>, lalu ikon pensil (<em>Edit this file</em>).</li>
-                <li>Ganti harga atau nama produk di bagian daftar produk, lalu klik <strong>Commit changes</strong>.</li>
-                <li>Foto baru diunggah lewat <strong>Add file → Upload files</strong>.</li>
-                <li>Perubahan tampil sekitar 1 menit kemudian. Kalau belum berubah, muat ulang halaman toko.</li>
+                <li>Buka <code>index.html</code> di laptop dengan Notepad atau TextEdit, ganti harga atau nama produk di bagian daftar produk, lalu simpan.</li>
+                <li>Foto baru cukup ditaruh di folder yang sama dengan <code>index.html</code>, lalu namanya ditulis di daftar produk.</li>
+                <li>Buka situs Anda di Netlify, masuk tab <strong>Deploys</strong>, lalu seret ulang folder <code>toko-saya</code> ke kotak drag-and-drop di bagian bawah halaman.</li>
+                <li>Perubahan tampil beberapa detik kemudian, dan alamat toko tetap sama. Kalau di HP masih tampak versi lama, muat ulang halaman.</li>
               </ul>
+              <p class="note"><strong>Jaga folder di laptop.</strong> Netlify hanya menyimpan hasil deploy, bukan file yang bisa diedit online. Folder <code>toko-saya</code> adalah satu-satunya salinan yang bisa diubah, jadi sebaiknya di-backup ke Google Drive atau flashdisk.</p>
             </div>
           </li>
         </ol>
@@ -434,11 +436,12 @@ Minyak Zaitun 250 ml | 65000 |</textarea>
         <p class="eyebrow">Bagian 6</p>
         <h2>Kalau ada masalah</h2>
         <div class="faq">
-          <details><summary>Foto produk tidak muncul</summary><div><p>Nama file di kode harus sama persis dengan nama file foto, termasuk huruf besar-kecil dan ekstensinya (<code>.jpg</code> berbeda dengan <code>.JPG</code>). Pastikan foto ikut di-upload ke repo yang sama.</p></div></details>
+          <details><summary>Foto produk tidak muncul</summary><div><p>Nama file di kode harus sama persis dengan nama file foto, termasuk huruf besar-kecil dan ekstensinya (<code>.jpg</code> berbeda dengan <code>.JPG</code>). Pastikan foto ikut berada di dalam folder yang diseret ke Netlify. Di laptop, nama berbeda huruf besar-kecil masih bisa terbuka, tetapi di Netlify tidak.</p></div></details>
           <details><summary>WhatsApp terbuka tapi nomornya salah atau "nomor tidak valid"</summary><div><p>Nomor di kode harus berawalan <code>62</code> tanpa angka 0 di depan, tanpa <code>+</code>, spasi, atau tanda hubung. Contoh benar: <code>6281234567xxx</code>.</p></div></details>
           <details><summary>Pesan WA terpotong atau barisnya berantakan</summary><div><p>Biasanya karena isi pesan tidak dikodekan. Pastikan kode memakai <code>encodeURIComponent(teks)</code> saat menyusun link.</p></div></details>
           <details><summary>Saat file diklik, yang muncul malah tulisan kode</summary><div><p>File tersimpan sebagai <code>index.html.txt</code> atau dokumen format kaya. Simpan ulang dengan tipe <em>All files</em> (Notepad) atau setelah <em>Make Plain Text</em> (TextEdit).</p></div></details>
-          <details><summary>Link GitHub Pages menampilkan "404"</summary><div><p>Tunggu 2 menit lagi, lalu cek tiga hal: repo berstatus Public, file utama bernama <code>index.html</code>, dan Pages sudah diset ke branch <code>main</code> / root.</p></div></details>
+          <details><summary>Link Netlify menampilkan "Page not found"</summary><div><p>Cek dua hal: file utama bernama persis <code>index.html</code>, dan file itu berada langsung di dalam folder yang diseret, bukan di dalam subfolder. Perbaiki susunan folder, lalu seret ulang dari tab <strong>Deploys</strong>.</p></div></details>
+          <details><summary>Netlify minta login atau folder tidak mau diseret</summary><div><p>Buka <code>app.netlify.com/drop</code> setelah login, dan pakai browser di laptop (Chrome, Edge, atau Safari). Seret folder dari File Explorer atau Finder; menyeret dari dalam file ZIP tidak bisa, jadi ekstrak dulu kalau file masih berbentuk ZIP.</p></div></details>
           <details><summary>Kode dari AI terpotong atau tidak lengkap</summary><div><p>Ketik ke AI: <em>"Lanjutkan kodenya dari bagian yang terpotong"</em>, atau minta ulang dengan <em>"Berikan kode index.html lengkap dalam satu blok"</em>. Kalau tetap gagal, pakai kode cadangan di bagian akhir materi.</p></div></details>
         </div>
       </section>
@@ -447,8 +450,8 @@ Minyak Zaitun 250 ml | 65000 |</textarea>
         <p class="eyebrow">Bagian 7</p>
         <h2>Catatan penting</h2>
         <div class="warn">
-          <p><strong>GitHub Pages untuk belajar dan etalase.</strong> Aturan pemakaian GitHub Pages menyebut layanan ini tidak ditujukan sebagai hosting gratis untuk menjalankan bisnis online atau situs e-commerce. Untuk latihan dan portofolio, GitHub Pages sangat cocok. Kalau toko dipakai sungguhan untuk berjualan rutin, file yang sama bisa dipindah ke layanan seperti Netlify atau Cloudflare Pages yang juga punya paket gratis.</p>
-          <p><strong>Semua isi toko bersifat publik.</strong> Repo Public bisa dilihat siapa saja, termasuk nomor WhatsApp di dalam kode. Gunakan nomor khusus jualan, dan jangan simpan data pribadi pembeli, password, atau nomor rekening pribadi di repo.</p>
+          <p><strong>Paket gratis Netlify boleh dipakai berjualan, tapi ada batasnya.</strong> Paket gratis memberi sekitar 100 GB transfer data per bulan, jauh lebih dari cukup untuk toko satu halaman. Kalau suatu saat trafiknya besar atau ingin alamat sendiri seperti <code>tokoberkah.com</code>, domain itu bisa disambungkan ke situs Netlify yang sama tanpa membuat ulang toko.</p>
+          <p><strong>Semua isi toko bersifat publik.</strong> Siapa pun yang membuka toko bisa melihat kodenya lewat menu <em>View Page Source</em> di browser, termasuk nomor WhatsApp di dalamnya. Gunakan nomor khusus jualan, dan jangan menaruh data pribadi pembeli, password, atau nomor rekening pribadi di dalam file toko.</p>
           <p><strong>Tetap cek hasil AI.</strong> AI bisa salah. Selalu uji sendiri: tambah produk, ubah jumlah, cek total, dan kirim pesan percobaan sebelum link dibagikan.</p>
         </div>
       </section>
@@ -462,6 +465,7 @@ Minyak Zaitun 250 ml | 65000 |</textarea>
           <li><label><input type="checkbox" id="c3"> Simpan isi keranjang supaya tidak hilang saat halaman dimuat ulang (minta AI memakai localStorage).</label></li>
           <li><label><input type="checkbox" id="c4"> Tampilkan label "Habis" dan matikan tombol untuk produk yang stoknya kosong.</label></li>
           <li><label><input type="checkbox" id="c5"> Tambahkan bagian "Tentang kami" dan tombol chat WA tanpa pesanan untuk bertanya.</label></li>
+          <li><label><input type="checkbox" id="c6"> Simpan folder toko ke repo GitHub, lalu sambungkan repo itu ke Netlify (<em>Add new site → Import an existing project</em>) supaya setiap perubahan kode langsung ter-deploy sendiri.</label></li>
         </ul>
       </section>
 
